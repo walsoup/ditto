@@ -55,6 +55,39 @@ Two presses within 450 ms start recording through the floating recorder. Do it a
 
 Add Ditto's tile from the Quick Settings editor. It turns the floating bubble on and off; it doesn't record by itself.
 
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Triggers["Triggers"]
+        T1["MainActivity — Record dock"]
+        T2["FloatingBubbleService<br/>bubble tap"]
+        T3["DittoAccessibilityService<br/>double-tap Volume Down"]
+        T4["DittoTileService<br/>Quick Settings tile"]
+    end
+    subgraph Record["Recording — core/audio"]
+        Rec["AudioRecorderEngine"]
+        Enc["M4aEncoder / WavAudioHelper"]
+        Fx["VoiceFilterProcessor<br/>Raw, Studio, Robot, …"]
+        Files["AudioFileManager<br/>+ HistoryManager"]
+        Rec --> Enc --> Fx --> Files
+    end
+    subgraph Deliver["Delivery"]
+        Paste["Paste into last chat app<br/>clipboard + accessibility paste"]
+        Share["Android share sheet"]
+        WA["WhatsApp share flow"]
+    end
+    T1 --> Rec
+    T2 --> Rec
+    T3 --> Rec
+    T4 -.->|toggles bubble| T2
+    Files --> Paste
+    Files --> Share
+    Files --> WA
+```
+
+No `INTERNET` permission is declared; recording and effects stay on-device. Demo status: no emulator capture in this pass (`skipped (needs-android-emulator)`); `art/icon.png` is the bundled product image.
+
 ## Library and settings
 
 The **Library** tab lists every note grouped by Today, Yesterday, and date. Tap a note to Play, Copy, Share, or Delete it. Deleting shows an Undo, and the file is kept until the undo window closes. The same screen has **Keep history** (turn it off and notes are deleted after use) and **Delete all notes**.

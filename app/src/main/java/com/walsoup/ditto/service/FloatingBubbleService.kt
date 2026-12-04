@@ -1,6 +1,6 @@
 package com.walsoup.ditto.service
 
-import com.walsoup.linen.LinenPalette
+import com.walsoup.ditto.ui.design.DittoDialect
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -186,8 +186,8 @@ class FloatingBubbleService : Service() {
                 if (isVisible) {
                     MaterialTheme(
                         colorScheme = lightColorScheme(
-                            primary = LinenPalette.Forest,
-                            surface = LinenPalette.Linen
+                            primary = DittoDialect.lightColors.accent,
+                            surface = DittoDialect.lightColors.ground
                         )
                     ) {
                         OverlayContent()
@@ -420,7 +420,7 @@ class FloatingBubbleService : Service() {
         val minutes = (durationMs / 1000) / 60
         Text(
             text = String.format("%02d:%02d", minutes, seconds),
-            color = LinenPalette.Slate,
+            color = DittoDialect.lightColors.ink,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp
         )
@@ -525,8 +525,8 @@ class FloatingBubbleService : Service() {
                     // Pastel sage recording pill
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = LinenPalette.White),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LinenPalette.Hairline),
+                        colors = CardDefaults.cardColors(containerColor = DittoDialect.lightColors.surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DittoDialect.lightColors.hairline),
                         elevation = CardDefaults.cardElevation(6.dp)
                     ) {
                         Row(
@@ -537,7 +537,7 @@ class FloatingBubbleService : Service() {
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(if (isPaused) LinenPalette.Muted else LinenPalette.Terracotta)
+                                    .background(if (isPaused) DittoDialect.lightColors.inkSubtle else DittoDialect.lightColors.danger)
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -553,12 +553,12 @@ class FloatingBubbleService : Service() {
                                 modifier = Modifier
                                     .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(LinenPalette.Sage)
+                                    .background(DittoDialect.lightColors.accentContainer)
                             ) {
                                 Icon(
                                     imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
                                     contentDescription = if (isPaused) "Resume" else "Pause",
-                                    tint = LinenPalette.Forest,
+                                    tint = DittoDialect.lightColors.accent,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -572,12 +572,12 @@ class FloatingBubbleService : Service() {
                                 modifier = Modifier
                                     .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(LinenPalette.Sage)
+                                    .background(DittoDialect.lightColors.accentContainer)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Stop,
                                     contentDescription = "Stop",
-                                    tint = LinenPalette.Forest,
+                                    tint = DittoDialect.lightColors.accent,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -594,7 +594,7 @@ class FloatingBubbleService : Service() {
                                 Icon(
                                     imageVector = Icons.Default.Close,
                                     contentDescription = "Cancel",
-                                    tint = LinenPalette.Muted,
+                                    tint = DittoDialect.lightColors.inkSubtle,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -606,8 +606,8 @@ class FloatingBubbleService : Service() {
                     Card(
                         shape = RoundedCornerShape(20.dp),
                         elevation = CardDefaults.cardElevation(8.dp),
-                        colors = CardDefaults.cardColors(containerColor = LinenPalette.White),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, LinenPalette.Hairline),
+                        colors = CardDefaults.cardColors(containerColor = DittoDialect.lightColors.surface),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, DittoDialect.lightColors.hairline),
                         modifier = Modifier
                             .width(310.dp)
                             .padding(4.dp)
@@ -621,7 +621,7 @@ class FloatingBubbleService : Service() {
                                 Text(
                                     text = "Filter & Auto-Paste",
                                     fontWeight = FontWeight.Medium,
-                                    color = LinenPalette.Slate,
+                                    color = DittoDialect.lightColors.ink,
                                     fontSize = 14.sp
                                 )
 
@@ -636,12 +636,12 @@ class FloatingBubbleService : Service() {
                                         modifier = Modifier
                                             .size(30.dp)
                                             .clip(CircleShape)
-                                            .background(LinenPalette.Sage)
+                                            .background(DittoDialect.lightColors.accentContainer)
                                     ) {
                                         Icon(
                                             imageVector = if (isPlaying) Icons.Default.Stop else Icons.Default.PlayArrow,
                                             contentDescription = null,
-                                            tint = LinenPalette.Forest,
+                                            tint = DittoDialect.lightColors.accent,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -658,7 +658,7 @@ class FloatingBubbleService : Service() {
                                         Icon(
                                             imageVector = Icons.Default.Close,
                                             contentDescription = "Close",
-                                            tint = LinenPalette.Muted,
+                                            tint = DittoDialect.lightColors.inkSubtle,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -704,10 +704,10 @@ class FloatingBubbleService : Service() {
                                             Text(filter.displayName, fontSize = 12.sp)
                                         },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = LinenPalette.Sage,
-                                            selectedLabelColor = LinenPalette.Forest,
-                                            containerColor = LinenPalette.Linen,
-                                            labelColor = LinenPalette.Slate
+                                            selectedContainerColor = DittoDialect.lightColors.accentContainer,
+                                            selectedLabelColor = DittoDialect.lightColors.accent,
+                                            containerColor = DittoDialect.lightColors.ground,
+                                            labelColor = DittoDialect.lightColors.ink
                                         ),
                                         shape = RoundedCornerShape(10.dp)
                                     )
@@ -785,7 +785,7 @@ class FloatingBubbleService : Service() {
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = LinenPalette.Forest,
+                                        containerColor = DittoDialect.lightColors.accent,
                                         contentColor = Color.White
                                     ),
                                     shape = RoundedCornerShape(12.dp),
@@ -847,8 +847,8 @@ class FloatingBubbleService : Service() {
                                         }
                                     },
                                     colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = LinenPalette.Sage,
-                                        contentColor = LinenPalette.Forest
+                                        containerColor = DittoDialect.lightColors.accentContainer,
+                                        contentColor = DittoDialect.lightColors.accent
                                     ),
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier.weight(1f)

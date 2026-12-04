@@ -73,17 +73,17 @@ import com.walsoup.ditto.data.HistoryManager
 import com.walsoup.ditto.data.InstalledApp
 import com.walsoup.ditto.isAccessibilityServiceEnabled
 
-private val SageBg: Color @Composable get() = Linen.colors.bg
+private val SageBg: Color @Composable get() = Linen.colors.ground
 private val SageBorder: Color @Composable get() = Linen.colors.hairline
 private val SageCard: Color @Composable get() = Linen.colors.surface
-private val SageContainer: Color @Composable get() = Linen.colors.container
-private val SageContainerLow: Color @Composable get() = Linen.colors.containerLow
-private val SagePrimary: Color @Composable get() = Linen.colors.primary
-private val SageSubtext: Color @Composable get() = Linen.colors.textSecondary
-private val SageText: Color @Composable get() = Linen.colors.text
-private val TerracottaDot: Color @Composable get() = Linen.colors.rec
-private val TerracottaSoft: Color @Composable get() = Linen.colors.recSoft
-private val TerracottaLine: Color @Composable get() = Linen.colors.rec.copy(alpha = 0.25f)
+private val SageContainer: Color @Composable get() = Linen.colors.accentContainer
+private val SageContainerLow: Color @Composable get() = Linen.colors.surfaceMuted
+private val SagePrimary: Color @Composable get() = Linen.colors.accent
+private val SageSubtext: Color @Composable get() = Linen.colors.inkMuted
+private val SageText: Color @Composable get() = Linen.colors.ink
+private val TerracottaDot: Color @Composable get() = Linen.colors.danger
+private val TerracottaSoft: Color @Composable get() = com.walsoup.ditto.ui.design.DittoDangerSoft
+private val TerracottaLine: Color @Composable get() = Linen.colors.danger.copy(alpha = 0.25f)
 
 @Composable
 fun AppSelectionDialog(
@@ -404,7 +404,7 @@ fun AppSelectionDialog(
                     onClick = onDismissRequest,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SagePrimary,
-                        contentColor = Linen.colors.onPrimary
+                        contentColor = Linen.colors.onAccent
                     ),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
@@ -499,7 +499,7 @@ private fun AppItemRow(
             onCheckedChange = { onToggle(it) },
             colors = CheckboxDefaults.colors(
                 checkedColor = SagePrimary,
-                checkmarkColor = Linen.colors.onPrimary,
+                checkmarkColor = Linen.colors.onAccent,
                 uncheckedColor = SageBorder
             )
         )

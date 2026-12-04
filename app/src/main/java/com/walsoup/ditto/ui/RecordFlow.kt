@@ -67,8 +67,10 @@ import com.walsoup.linen.ActionButton
 import com.walsoup.linen.ActionStyle
 import com.walsoup.linen.RoundIconButton
 import com.walsoup.ditto.ui.design.VoicePills
-import com.walsoup.linen.Waveform
-import com.walsoup.linen.formatClock
+import com.walsoup.ditto.ui.design.DittoInactive
+import com.walsoup.linen.audio.RecordButton
+import com.walsoup.linen.audio.Waveform
+import com.walsoup.linen.audio.formatClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -139,7 +141,7 @@ fun BoxScope.RecordSheetHost(
                     .width(36.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(c.inactive)
+                    .background(DittoInactive)
             )
             Spacer(Modifier.height(16.dp))
             AnimatedContent(
@@ -184,19 +186,19 @@ private fun RecordingContent(
                 Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(if (isPaused) c.muted else c.rec)
+                    .background(if (isPaused) c.inkSubtle else c.danger)
             )
             Spacer(Modifier.width(7.dp))
             Text(
                 text = if (isPaused) "PAUSED" else "RECORDING",
                 style = Linen.type.overline.copy(fontWeight = Linen.type.label.fontWeight),
-                color = if (isPaused) c.muted else c.rec
+                color = if (isPaused) c.inkSubtle else c.danger
             )
         }
-        Text(formatClock(durationMs), style = Linen.type.monoHero, color = c.text, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+        Text(formatClock(durationMs), style = Linen.type.monoHero, color = c.ink, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
         Waveform(
             levels = levels,
-            color = if (isPaused) c.inactive else c.rec,
+            color = if (isPaused) DittoInactive else c.danger,
             alignEnd = true,
             modifier = Modifier
                 .fillMaxWidth()
@@ -212,10 +214,10 @@ private fun RecordingContent(
                     recorderEngine.togglePause()
                 }
             )
-            ActionButton(
+            RecordButton(
                 text = "Done",
                 icon = Icons.Default.Stop,
-                style = ActionStyle.Record,
+                recording = true,
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     val duration = recorderEngine.durationMs.value
@@ -233,8 +235,8 @@ private fun RecordingContent(
             RoundIconButton(
                 icon = Icons.Default.Close,
                 contentDescription = "Cancel recording",
-                container = c.containerLow,
-                tint = c.textSecondary,
+                container = c.surfaceMuted,
+                tint = c.inkMuted,
                 onClick = {
                     recorderEngine.cancelRecording()
                     onStageChange(RecordStage.Idle)
@@ -289,11 +291,11 @@ private fun ReviewContent(
     }
 
     Column {
-        Text("Take ready", style = Linen.type.title.copy(fontSize = Linen.type.title.fontSize.times(1.05f)), color = c.text)
+        Text("Take ready", style = Linen.type.title.copy(fontSize = Linen.type.title.fontSize.times(1.05f)), color = c.ink)
         Text(
             text = "${formatClock(review.durationMs)} · ${format.name}",
             style = Linen.type.monoTiny,
-            color = c.textSecondary,
+            color = c.inkMuted,
             modifier = Modifier.padding(top = 2.dp)
         )
         Row(
@@ -303,8 +305,8 @@ private fun ReviewContent(
             RoundIconButton(
                 icon = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                 contentDescription = if (isPlaying) "Pause preview" else "Play preview",
-                container = c.primary,
-                tint = c.onPrimary,
+                container = c.accent,
+                tint = c.onAccent,
                 onClick = {
                     when {
                         isPlaying -> playerHelper.pause()
@@ -316,6 +318,8 @@ private fun ReviewContent(
             Spacer(Modifier.width(12.dp))
             Waveform(
                 levels = review.levels,
+                color = DittoInactive,
+                playedColor = c.accent,
                 progress = if (playDurationMs > 0) progressMs.toFloat() / playDurationMs else 0f,
                 modifier = Modifier
                     .weight(1f)

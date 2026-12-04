@@ -115,9 +115,7 @@ jobs:
           cp "$apk" "$asset"
           notes="Untested. This build was not installed on a device before it was published."
           if [ "$SIGNING" = "debug" ]; then
-            notes="${notes}
-
-No release keystore is configured, so this APK is signed with the debug key. It is not a Play upload."
+            notes="${notes}"$'\n\nNo release keystore is configured, so this APK is signed with the debug key. It is not a Play upload.'
           fi
           title="Ditto ${ver}"
           create_args=(--title "$title" --notes "$notes" --verify-tag)

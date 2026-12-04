@@ -17,3 +17,18 @@ skills-lock.json
 *.key
 *.apk
 
+# Scratch. README, LICENSE, AGENTS, and the dialect spec stay tracked.
+DESIGN_PLAN.md
+DESIGN_MEMORY.md
+art/logo-concepts/
+
+# Local junk
+*.log
+*.tmp
+*.orig
+*.swp
+hs_err_pid*
+Thumbs.db
+Desktop.ini
+.cursor/
+

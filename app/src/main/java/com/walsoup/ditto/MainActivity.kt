@@ -43,7 +43,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.material.icons.Icons
@@ -69,6 +68,8 @@ import com.walsoup.ditto.core.audio.AudioRecorderEngine
 import com.walsoup.ditto.core.audio.VoiceFilter
 import com.walsoup.ditto.data.HistoryManager
 import com.walsoup.ditto.service.FloatingBubbleService
+import com.walsoup.ditto.ui.design.DittoDialect
+import com.walsoup.ditto.ui.design.DittoPeriodMark
 import com.walsoup.linen.Linen
 import com.walsoup.linen.LinenTheme
 import com.walsoup.ditto.ui.AppSelectionDialog
@@ -76,20 +77,15 @@ import com.walsoup.ditto.ui.LibraryScreen
 import com.walsoup.ditto.ui.RecordSheetHost
 import com.walsoup.ditto.ui.RecordStage
 import com.walsoup.ditto.ui.SettingsScreen
-import com.walsoup.ditto.ui.tumble.DittoHomePalette
-import com.walsoup.ditto.ui.tumble.LocalTumbleStage
-import com.walsoup.ditto.ui.tumble.TumbleGround
 import com.walsoup.linen.EmptyState
 import com.walsoup.linen.PageHeader
-import com.walsoup.linen.RecordDock
+import com.walsoup.linen.audio.RecordDock
 import com.walsoup.linen.ScreenMargin
 import com.walsoup.linen.SectionTitle
 import com.walsoup.linen.SettingLine
 import com.walsoup.linen.SwitchLine
 import com.walsoup.linen.TextTabs
-import com.walsoup.linen.TrackRow
-import dev.seaglass.compose.SeaGlassStageHost
-import dev.seaglass.compose.SeaGlassTheme
+import com.walsoup.linen.audio.TrackRow
 import com.walsoup.ditto.ui.trackSubtitle
 import com.walsoup.ditto.ui.trackTitle
 import java.io.File
@@ -121,17 +117,8 @@ class MainActivity : ComponentActivity() {
         historyManager = HistoryManager(this)
 
         setContent {
-            LinenTheme {
-                SeaGlassTheme(palette = DittoHomePalette) {
-                    SeaGlassStageHost(
-                        modifier = Modifier.fillMaxSize(),
-                        background = { TumbleGround() },
-                    ) { stage ->
-                        CompositionLocalProvider(LocalTumbleStage provides stage) {
-                            AppRoot(recorderEngine, playerHelper, historyManager)
-                        }
-                    }
-                }
+            LinenTheme(dialect = DittoDialect) {
+                AppRoot(recorderEngine, playerHelper, historyManager)
             }
         }
     }
@@ -181,24 +168,24 @@ fun AppRoot(
     Box(
         Modifier
             .fillMaxSize()
-            .background(c.bg)
+            .background(c.ground)
     ) {
         Scaffold(
-            containerColor = c.bg,
+            containerColor = c.ground,
             snackbarHost = {
                 SnackbarHost(snackbarHostState) { data ->
                     Snackbar(
                         snackbarData = data,
-                        containerColor = c.text,
-                        contentColor = c.bg,
-                        actionColor = if (c.isDark) c.onPrimary else c.container
+                        containerColor = c.ink,
+                        contentColor = c.ground,
+                        actionColor = if (c.isDark) c.onAccent else c.accentContainer
                     )
                 }
             },
             bottomBar = {
                 Column(
                     Modifier
-                        .background(c.bg)
+                        .background(c.ground)
                         .navigationBarsPadding()
                 ) {
                     val elapsedMs by recorderEngine.durationMs.collectAsState()
@@ -278,7 +265,12 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenMargin)
     ) {
-        PageHeader(overline = today, title = "Ditto", lede = "Record a note. It lands in your chat.")
+        PageHeader(
+            overline = today,
+            title = "Ditto",
+            lede = "Record a note. It lands in your chat.",
+            mark = { DittoPeriodMark() },
+        )
 
         AnimatedVisibility(
             visible = !permissions.allGranted,
@@ -338,7 +330,7 @@ fun HomeScreen(
                             Text(
                                 f.displayName,
                                 style = if (f == defaultFilter) Linen.type.label else Linen.type.body,
-                                color = if (f == defaultFilter) c.primary else c.text
+                                color = if (f == defaultFilter) c.accent else c.ink
                             )
                         },
                         onClick = {

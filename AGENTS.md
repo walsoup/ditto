@@ -7,22 +7,26 @@
 - **Package & Application ID**: Always use `com.walsoup.<appname_lowercase>` (never use boilerplate `com.example.*`).
 - **FileProvider Authority**: Use `${applicationId}.provider` in `AndroidManifest.xml` and `"${context.packageName}.provider"` in Kotlin.
 
-## 2. UI/UX Design System (Tumble / Shore sea glass)
-- **UI**: build every screen with the Tumble / Shore design language; follow `linen-tumble/AGENTS.md`. Ditto's adoption layer lives in `app/.../ui/tumble/` (`DittoHomePalette`, `LocalTumbleStage`, `TumbleGround`).
-- **Migration**: strangler pattern. `LinenTheme` stays outermost in `MainActivity` while pieces migrate to glass one by one. New glass goes through `ui/tumble/`; do not add new Linen components.
-- **Tumble roles for Ditto**: home = Seafoam primary actions; Milk (day) / Obsidian (night) neutrals; Ember = recording/stop/destructive (replaces terracotta); Cobalt = info, Kelp = success, Amber = warning.
-- **Strict Visual Invariants**:
-  - **NO PURPLE**: never use the Sea Lavender palette.
-  - **NO GRADIENTS**: flat solid grounds only (no gradient backdrops). Kit-internal glass frost shading is the material, not a gradient.
-  - **NO GLOW/NEON EFFECTS**: never use Citrine glow.
-  - **GLASS IS SCARCE**: ~12 pieces per view, max 2 deep. Text, rows and dividers stay etched on Linen.
+## 2. UI
+
+Linen v2 lives in `design/` (`com.walsoup.linen`, module `:design`). Read `design/AGENTS.md` for the family rules and `app/src/main/java/com/walsoup/ditto/ui/design/DIALECT.md` for this app.
+
+- Wrap the root in `LinenTheme(dialect = DittoDialect)`. There is no default dialect.
+- Do not import the showcase dialects. Do not start a screen from a showcase study.
+- Do not migrate screens onto Tumble / Shore. Do not add files under `ui/tumble/`.
+- Banned: purple, gradients, glow, neon, a giant circular record button.
+- The green period on the wordmark is Ditto's mark. Pass `DittoPeriodMark`. It is not drawn automatically.
+- Syncing `~/side/linen` replaces `design/` only. It must not overwrite `DittoDialect`, `DIALECT.md`, or the bubble.
 
 ## 3. Ergonomics & Audio Recording Controls
+
+Recording UI is `com.walsoup.linen.audio`.
+
 - **NO Large Circular Record Buttons**: Do not generate oversized circular FABs for recording.
-- **Thumb-Zone Recording Dock**: Use an ergonomic horizontal pill capsule placed in the bottom thumb zone containing:
+- **Thumb-Zone Recording Dock**: `RecordDock`, a horizontal pill in the bottom thumb zone:
   1. Monospace digital elapsed timer (`00:00`).
   2. Vertical real-time amplitude/level meter.
-  3. Compact pill button (height 44dp) with explicit `contentPadding` and `maxLines = 1` to prevent text wrapping.
+  3. Compact pill button (44dp) with explicit padding and `maxLines = 1`.
 
 ## 4. Communication Style (/i-have-adhd)
 - **Action First**: Lead directly with the immediate next action.

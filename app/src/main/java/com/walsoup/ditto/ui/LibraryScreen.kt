@@ -45,12 +45,13 @@ import com.walsoup.linen.ActionStyle
 import com.walsoup.linen.EmptyState
 import com.walsoup.linen.GroupLabel
 import com.walsoup.linen.Hairline
+import com.walsoup.ditto.ui.design.DittoPeriodMark
 import com.walsoup.linen.PageHeader
 import com.walsoup.linen.RoundIconButton
 import com.walsoup.linen.ScreenMargin
 import com.walsoup.linen.SettingLine
 import com.walsoup.linen.SwitchLine
-import com.walsoup.linen.TrackRow
+import com.walsoup.linen.audio.TrackRow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -102,7 +103,8 @@ fun LibraryScreen(
         item {
             PageHeader(
                 overline = if (history.size == 1) "1 note" else "${history.size} notes",
-                title = "Library"
+                title = "Library",
+                mark = { DittoPeriodMark() },
             )
             SwitchLine(
                 label = "Keep history",
@@ -141,8 +143,8 @@ fun LibraryScreen(
                                 RoundIconButton(
                                     icon = if (playingThis) Icons.Default.Pause else Icons.Default.PlayArrow,
                                     contentDescription = if (playingThis) "Pause" else "Play",
-                                    container = c.primary,
-                                    tint = c.onPrimary,
+                                    container = c.accent,
+                                    tint = c.onAccent,
                                     onClick = {
                                         if (playingThis) {
                                             playerHelper.pause()
@@ -175,8 +177,8 @@ fun LibraryScreen(
                                 RoundIconButton(
                                     icon = Icons.Default.DeleteOutline,
                                     contentDescription = "Delete",
-                                    container = c.containerLow,
-                                    tint = c.textSecondary,
+                                    container = c.surfaceMuted,
+                                    tint = c.inkMuted,
                                     onClick = {
                                         if (playingId == item.id) {
                                             playerHelper.stop()
@@ -224,12 +226,12 @@ fun LibraryScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Delete all notes?", style = Linen.type.title, color = c.text) },
+            title = { Text("Delete all notes?", style = Linen.type.title, color = c.ink) },
             text = {
                 Text(
                     "This removes ${history.size} notes from this phone. It can't be undone.",
                     style = Linen.type.bodySecondary,
-                    color = c.textSecondary
+                    color = c.inkMuted
                 )
             },
             confirmButton = {
@@ -238,10 +240,10 @@ fun LibraryScreen(
                     playingId = null
                     historyManager.clearHistory()
                     confirmClear = false
-                }) { Text("Delete all", style = Linen.type.label, color = c.rec) }
+                }) { Text("Delete all", style = Linen.type.label, color = c.danger) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("Cancel", style = Linen.type.label, color = c.primary) }
+                TextButton(onClick = { confirmClear = false }) { Text("Cancel", style = Linen.type.label, color = c.accent) }
             },
             containerColor = c.surface,
             shape = RoundedCornerShape(24.dp)

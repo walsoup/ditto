@@ -48,7 +48,8 @@ import com.walsoup.ditto.isAccessibilityServiceEnabled
 import com.walsoup.linen.Linen
 import com.walsoup.linen.Hairline
 import com.walsoup.linen.PageHeader
-import com.walsoup.linen.Pill
+import com.walsoup.ditto.ui.design.DittoChoice
+import com.walsoup.ditto.ui.design.DittoPeriodMark
 import com.walsoup.linen.ScreenMargin
 import com.walsoup.linen.SectionTitle
 import com.walsoup.linen.SettingLine
@@ -82,7 +83,7 @@ fun SettingsScreen(historyManager: HistoryManager) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = ScreenMargin)
     ) {
-        PageHeader(overline = "Preferences", title = "Settings")
+        PageHeader(overline = "Preferences", title = "Settings", mark = { DittoPeriodMark() })
 
         SectionTitle("Pasting")
         SwitchLine(
@@ -130,36 +131,36 @@ fun SettingsScreen(historyManager: HistoryManager) {
         BubblePreview(bubbleOpacity, bubbleSize, bubbleShape, bubbleTheme)
 
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp)) {
-            Text("Opacity", style = Linen.type.body, color = c.text, modifier = Modifier.weight(1f))
-            Text("${(bubbleOpacity * 100).roundToInt()}%", style = Linen.type.monoSmall, color = c.primary)
+            Text("Opacity", style = Linen.type.body, color = c.ink, modifier = Modifier.weight(1f))
+            Text("${(bubbleOpacity * 100).roundToInt()}%", style = Linen.type.monoSmall, color = c.accent)
         }
         Slider(
             value = bubbleOpacity,
             onValueChange = { historyManager.bubbleOpacity = it },
             valueRange = 0.20f..1.0f,
             colors = SliderDefaults.colors(
-                thumbColor = c.primary,
-                activeTrackColor = c.primary,
-                inactiveTrackColor = c.container,
-                activeTickColor = c.primary,
-                inactiveTickColor = c.container
+                thumbColor = c.accent,
+                activeTrackColor = c.accent,
+                inactiveTrackColor = c.accentContainer,
+                activeTickColor = c.accent,
+                inactiveTickColor = c.accentContainer
             )
         )
         Hairline()
 
         ChoiceGroup("Size") {
             BubbleSize.entries.forEach { size ->
-                Pill(size.displayName, bubbleSize == size, { historyManager.bubbleSize = size }, Modifier.weight(1f))
+                DittoChoice(size.displayName, bubbleSize == size, { historyManager.bubbleSize = size }, Modifier.weight(1f))
             }
         }
         ChoiceGroup("Shape") {
             BubbleShape.entries.forEach { shape ->
-                Pill(shape.displayName, bubbleShape == shape, { historyManager.bubbleShape = shape }, Modifier.weight(1f))
+                DittoChoice(shape.displayName, bubbleShape == shape, { historyManager.bubbleShape = shape }, Modifier.weight(1f))
             }
         }
         ChoiceGroup("Color") {
             BubbleTheme.entries.forEach { theme ->
-                Pill(
+                DittoChoice(
                     text = theme.displayName,
                     selected = bubbleTheme == theme,
                     onClick = { historyManager.bubbleTheme = theme },
@@ -278,7 +279,7 @@ fun SettingsScreen(historyManager: HistoryManager) {
 @Composable
 private fun ChoiceGroup(label: String, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Column(Modifier.padding(top = 14.dp)) {
-        Text(label, style = Linen.type.body, color = Linen.colors.text)
+        Text(label, style = Linen.type.body, color = Linen.colors.ink)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth(), content = content)
         Spacer(Modifier.height(14.dp))
@@ -296,7 +297,7 @@ private fun BubblePreview(opacity: Float, size: BubbleSize, shape: BubbleShape, 
             .fillMaxWidth()
             .height(108.dp)
             .clip(outline)
-            .background(c.containerLow)
+            .background(c.surfaceMuted)
             .border(1.dp, c.hairline, outline)
             .padding(16.dp)
     ) {
@@ -338,14 +339,14 @@ private fun TextDialog(title: String, body: String, mono: Boolean, onDismiss: ()
     val c = Linen.colors
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, style = Linen.type.title, color = c.text) },
+        title = { Text(title, style = Linen.type.title, color = c.ink) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(body, style = if (mono) Linen.type.monoTiny else Linen.type.bodySecondary, color = c.text)
+                Text(body, style = if (mono) Linen.type.monoTiny else Linen.type.bodySecondary, color = c.ink)
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close", style = Linen.type.label, color = c.primary) }
+            TextButton(onClick = onDismiss) { Text("Close", style = Linen.type.label, color = c.accent) }
         },
         containerColor = c.surface,
         shape = RoundedCornerShape(24.dp)

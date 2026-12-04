@@ -22,11 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun LineScaffold(
+internal fun LineScaffold(
     onClick: (() -> Unit)?,
     showHairline: Boolean,
     role: Role? = null,
@@ -47,18 +48,24 @@ private fun LineScaffold(
 }
 
 @Composable
-fun LineLabel(label: String, subtitle: String?, modifier: Modifier = Modifier, labelColor: Color = Linen.colors.text) {
+internal fun LineLabel(
+    label: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    labelColor: Color = Linen.colors.ink,
+) {
     Column(modifier) {
-        Text(label, style = Linen.type.body, color = labelColor)
+        Text(label, style = Linen.type.body, color = labelColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (subtitle != null) {
-            Text(subtitle, style = Linen.type.caption, color = Linen.colors.textSecondary)
+            Text(subtitle, style = Linen.type.caption, color = Linen.colors.inkMuted)
         }
     }
 }
 
 /**
- * Settings row: label on the left, value and chevron on the right.
- * [warning] paints it terracotta for "needs attention" rows such as missing permissions.
+ * Settings row: label, optional value, chevron when it navigates.
+ * [warning] uses [LinenColorScheme.danger] for a row that needs attention.
+ * Read-only facts belong on [FactRow], not here.
  */
 @Composable
 fun SettingLine(
@@ -73,15 +80,15 @@ fun SettingLine(
 ) {
     val c = Linen.colors
     LineScaffold(onClick, showHairline, Role.Button) {
-        LineLabel(label, subtitle, Modifier.weight(1f), if (warning) c.rec else c.text)
+        LineLabel(label, subtitle, Modifier.weight(1f), if (warning) c.danger else c.ink)
         if (value != null) {
             Text(
                 text = value,
                 style = if (emphasis || warning) Linen.type.label else Linen.type.bodySecondary,
                 color = when {
-                    warning -> c.rec
-                    emphasis -> c.primary
-                    else -> c.textSecondary
+                    warning -> c.danger
+                    emphasis -> c.accent
+                    else -> c.inkMuted
                 },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -92,14 +99,14 @@ fun SettingLine(
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = c.muted,
+                tint = c.inkSubtle,
                 modifier = Modifier.padding(start = 2.dp).size(20.dp),
             )
         }
     }
 }
 
-/** Settings row with a switch; the whole row toggles. */
+/** Settings row with a switch. The whole row toggles. */
 @Composable
 fun SwitchLine(
     label: String,
@@ -122,45 +129,116 @@ fun LinenSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?) {
         checked = checked,
         onCheckedChange = onCheckedChange,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = c.onPrimary,
-            checkedTrackColor = c.primary,
-            checkedBorderColor = c.primary,
+            checkedThumbColor = c.onAccent,
+            checkedTrackColor = c.accent,
+            checkedBorderColor = c.accent,
             uncheckedThumbColor = c.surface,
-            uncheckedTrackColor = c.inactive,
-            uncheckedBorderColor = c.inactive,
+            uncheckedTrackColor = c.hairline,
+            uncheckedBorderColor = c.hairline,
         ),
     )
 }
 
-/** Numbered list row: `01  Title / subtitle  00:42`. Numbers are monospace. */
+/**
+ * Read-only row. [value] is a tabular fact (a size, an address, a count).
+ * [meta] is a second mono line under the title. [badge] sits beside the title.
+ */
 @Composable
-fun TrackRow(
-    index: Int,
+fun FactRow(
     title: String,
-    subtitle: String,
-    durationMs: Long,
-    highlighted: Boolean = false,
+    value: String? = null,
+    subtitle: String? = null,
+    meta: String? = null,
+    badge: String? = null,
+    badgeTone: BadgeTone = BadgeTone.Neutral,
     showHairline: Boolean = true,
-    onClick: (() -> Unit)? = null,
 ) {
     val c = Linen.colors
-    LineScaffold(onClick, showHairline, Role.Button) {
-        Text(
-            text = index.toLong().twoDigits(),
-            style = Linen.type.monoTiny,
-            color = c.muted,
-            modifier = Modifier.width(30.dp),
-        )
+    LineScaffold(onClick = null, showHairline = showHairline) {
         Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = if (highlighted) Linen.type.label.copy(fontSize = Linen.type.body.fontSize) else Linen.type.body,
-                color = if (highlighted) c.primary else c.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(subtitle, style = Linen.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = Linen.type.body, color = c.ink, modifier = Modifier.weight(1f, fill = false))
+                if (badge != null) {
+                    Spacer(Modifier.width(8.dp))
+                    StatusBadge(badge, badgeTone)
+                }
+            }
+            if (subtitle != null) {
+                Text(subtitle, style = Linen.type.caption, color = c.inkMuted)
+            }
+            if (meta != null) {
+                Text(meta, style = Linen.type.monoTiny, color = c.inkSubtle)
+            }
         }
-        Text(formatClock(durationMs), style = Linen.type.monoSmall, color = c.textSecondary)
+        if (value != null) {
+            Text(
+                text = value,
+                style = Linen.type.monoSmall,
+                color = c.ink,
+                maxLines = 1,
+                textAlign = TextAlign.End,
+                modifier = Modifier.padding(start = 12.dp).widthIn(max = 160.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Row that does something. Trailing slot is either a compact action or a chevron, not both.
+ */
+@Composable
+fun ActionRow(
+    title: String,
+    subtitle: String? = null,
+    meta: String? = null,
+    badge: String? = null,
+    badgeTone: BadgeTone = BadgeTone.Neutral,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    actionStyle: ActionStyle = ActionStyle.Tonal,
+    showChevron: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    showHairline: Boolean = true,
+) {
+    val c = Linen.colors
+    LineScaffold(onClick, showHairline, if (onClick != null) Role.Button else null) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    title,
+                    style = Linen.type.body,
+                    color = c.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (badge != null) {
+                    Spacer(Modifier.width(8.dp))
+                    StatusBadge(badge, badgeTone)
+                }
+            }
+            if (subtitle != null) {
+                Text(subtitle, style = Linen.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (meta != null) {
+                Text(meta, style = Linen.type.monoTiny, color = c.inkSubtle, maxLines = 1)
+            }
+        }
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.width(12.dp))
+            ActionButton(
+                text = actionLabel,
+                onClick = onAction,
+                style = actionStyle,
+                modifier = Modifier.widthIn(max = 148.dp),
+            )
+        } else if (showChevron && onClick != null) {
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = c.inkSubtle,
+                modifier = Modifier.padding(start = 8.dp).size(20.dp),
+            )
+        }
     }
 }
